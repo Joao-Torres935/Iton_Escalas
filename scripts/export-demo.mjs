@@ -1,0 +1,11 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+const dir='dist';
+let html=await readFile(path.join(dir,'index.html'),'utf8');
+const script=html.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/);
+const style=html.match(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/);
+if(!script||!style) throw new Error('Execute npm run build antes de exportar.');
+const js=(await readFile(path.join(dir,script[1]),'utf8')).replace(/<\/script/gi,'<\\/script');
+const css=(await readFile(path.join(dir,style[1]),'utf8')).replace(/<\/style/gi,'<\\/style');
+html=html.replace(script[0],()=>'<script type="module">'+js+'</script>').replace(style[0],()=>'<style>'+css+'</style>');
+await writeFile(process.argv[2]||'ITON Escalas - Alpha 0.1.html',html);
