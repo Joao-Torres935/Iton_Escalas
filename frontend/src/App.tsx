@@ -9,6 +9,7 @@ import WeekPicker from './components/WeekPicker';
 import Legend from './components/Legend';
 import DayCell from './components/DayCell';
 import EmployeeCard from './components/EmployeeCard';
+import Funcionarios from './pages/Funcionarios';
 
 const STORAGE = 'iton-alpha-0.1-overrides';
 const CONFIRMATIONS = 'iton-alpha-0.1-confirmations';
@@ -71,7 +72,6 @@ export default function App() {
   }
   if(!user)return <Login onLogin={onLogin}/>;
   const admin=canManage(user.role);
-  const results=searchEmployees(applied);
   const confirmKey=user.id+'|'+localDateKey(start);
   function acknowledge() {if(!user)return;const next={...confirmations,[confirmKey]:new Date().toISOString()};setConfirmations(next);const persisted=writeStorage(CONFIRMATIONS,next);setToast(persisted?'Ciência da escala registrada.':'Ciência registrada apenas nesta sessão.');}
   const ownShifts=weekDays(start).map(d=>getShift(user,d,overrides));
@@ -85,20 +85,18 @@ export default function App() {
     </aside>
     <main className="main-shell"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="Abrir menu" onClick={()=>setMobileNav(true)}><Menu size={24}/></button><span className="topbar-breadcrumb">Escalas <ChevronRight size={15}/> <strong>{page==='employees'?'Funcionários':'Minha escala'}</strong></span></div><div className="topbar-profile"><span className="level-chip">Nível {user.role}</span><span className="topbar-name">{user.name}</span><div className="avatar compact-avatar">{initials(user.name)}</div></div></header>
     <div className="content">
-      {page==='employees'&&admin ? <>
-        <div className="page-heading"><div><h1>Funcionários</h1><p>Consulte e edite as escalas semanais da equipe.</p></div></div>
-        <WeekPicker start={start} setStart={setStart}/>
-        <form className="search-form" onSubmit={e=>{e.preventDefault();setApplied(query);}}>
-          <div className="search-field"><Search size={19}/><input aria-label="Pesquisar funcionário pelo nome" placeholder="Nome do funcionário" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-          <button className="button primary" type="submit"><Search size={17}/> Pesquisar</button>
-          <button className="button neutral clear-button" type="button" aria-label="Limpar pesquisa" title="Limpar pesquisa" onClick={()=>{setQuery('');setApplied('');}}><X size={19}/></button>
-        </form>
-        <div className="results-bar"><span><strong>{results.length}</strong> {results.length===1?'funcionário':'funcionários'}{applied.trim()?' encontrados':' de Nível I'}</span><Legend/></div>
-        <div className="employee-list">
-          {results.map(employee=><EmployeeCard key={employee.id} employee={employee} start={start} overrides={overrides} onEdit={()=>setEditing(employee)}/>)}
-          {results.length===0&&<div className="empty-state"><Search size={34}/><h3>Nenhum funcionário encontrado</h3><p>Confira o nome digitado e tente novamente.</p><button className="button neutral" onClick={()=>{setQuery('');setApplied('')}}>Limpar pesquisa</button></div>}
-        </div>
-      </> : <>
+      {page === 'employees' && admin ? (
+  <Funcionarios
+    start={start}
+    setStart={setStart}
+    query={query}
+    setQuery={setQuery}
+    applied={applied}
+    setApplied={setApplied}
+    overrides={overrides}
+    onEdit={setEditing}
+  />
+) : <>
         <div className="page-heading"><div><h1>Minha escala</h1><p>Olá, {user.name.split(' ')[0]}! Consulte os seus horários de trabalho.</p></div></div>
         <WeekPicker start={start} setStart={setStart}/>
         <section className="own-card"><div className="own-card-header"><div className="avatar own-avatar">{initials(user.name)}</div><div><h2>{user.name}</h2><p>{user.position} · {user.location}</p></div></div><div className="own-summary"><div><CalendarCheck2 size={19}/><span><strong>{workDays}</strong> dias de trabalho</span></div><div><CalendarDays size={19}/><span><strong>{7-workDays}</strong> dias sem jornada prevista</span></div></div><div className="week-grid own-week-grid">{weekDays(start).map((date,i)=><DayCell key={localDateKey(date)} date={date} idx={i} shift={ownShifts[i]} large/>)}</div><Legend/></section>
