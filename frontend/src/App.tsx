@@ -5,6 +5,10 @@ import { addDays, canManage, DAY_NAMES, LONG_DAY_NAMES, DEMO_ACCOUNTS, DEMO_PASS
 import type { Employee, Overrides, Shift, Status } from './domain/schedule';
 import Brand from './components/Brand';
 import Login from './pages/Login';
+import WeekPicker from './components/WeekPicker';
+import Legend from './components/Legend';
+import DayCell from './components/DayCell';
+import EmployeeCard from './components/EmployeeCard';
 
 const STORAGE = 'iton-alpha-0.1-overrides';
 const CONFIRMATIONS = 'iton-alpha-0.1-confirmations';
@@ -12,26 +16,6 @@ function readStorage<T,>(key:string,fallback:T):T { try { const v=localStorage.g
 function writeStorage(key:string,value:unknown) { try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch {return false;} }
 type Page = 'mine' | 'employees';
 
-function WeekPicker({start,setStart}:{start:Date;setStart:(v:Date)=>void}) {
-  const isCurrent = localDateKey(start)===localDateKey(weekStart(new Date()));
-  return <div className="week-picker"><div className="week-label"><CalendarDays size={18}/><span>{weekLabel(start)}</span></div><div className="week-actions"><button className="icon-btn outlined" onClick={()=>setStart(addDays(start,-7))} aria-label="Semana anterior"><ChevronLeft size={20}/></button><button className="button neutral today-button" disabled={isCurrent} onClick={()=>setStart(weekStart(new Date()))}>Hoje</button><button className="icon-btn outlined" onClick={()=>setStart(addDays(start,7))} aria-label="Próxima semana"><ChevronRight size={20}/></button></div></div>;
-}
-function Legend() {
-  return <div className="legend" aria-label="Legenda de situações">{STATUSES.map(s=><span key={s}><i className={'legend-dot '+statusClass(s)}/>{s}</span>)}</div>;
-}
-function DayCell({date,idx,shift,large=false}:{date:Date;idx:number;shift:Shift;large?:boolean}) {
-  const today = localDateKey(new Date())===localDateKey(date);
-  return <div className={'day-cell '+statusClass(shift.status)+(today?' current-day':'')+(large?' large-day':'')} aria-label={`${LONG_DAY_NAMES[idx]}, ${date.toLocaleDateString('pt-BR')}: ${shift.status}${shift.status==='Trabalho'?`, ${shift.start} a ${shift.end}, ${shift.location}`:''}`}>
-     <span className="day-name">{DAY_NAMES[idx]}</span><strong className="day-number">{date.getDate()}</strong>
-     {shift.status==='Trabalho'?<><span className="shift-time">{shift.start}</span><span className="shift-time">{shift.end}</span>{large&&<span className="day-location">{shift.location}</span>}</>:<span className="day-status">{shift.status}</span>}
-  </div>;
-}
-function EmployeeCard({employee,start,overrides,onEdit}:{employee:Employee;start:Date;overrides:Overrides;onEdit:()=>void}) {
-  return <article className="employee-card">
-      <div className="employee-card-head"><div className="avatar">{initials(employee.name)}</div><div className="employee-identity"><h3>{employee.name}</h3><div>{employee.position} <span className="separator">·</span> {employee.location}</div></div><button className="button edit-button" onClick={onEdit} aria-label={'Editar escala de '+employee.name}><Pencil size={15}/><span>Editar escala</span></button></div>
-      <div className="week-grid">{weekDays(start).map((date,i)=><DayCell key={localDateKey(date)} date={date} idx={i} shift={getShift(employee,date,overrides)}/>)}</div>
-  </article>;
-}
 function Editor({employee,start,overrides,onClose,onSave}:{employee:Employee;start:Date;overrides:Overrides;onClose:()=>void;onSave:(shifts:Shift[])=>void}) {
   const dates=weekDays(start);
   const [draft,setDraft]=useState<Shift[]>(()=>dates.map(d=>({...getShift(employee,d,overrides)})));
