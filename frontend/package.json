@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "start": "node server.mjs",
-    "test": "node --experimental-strip-types --test src/schedule.test.ts",
+    "test": "node --experimental-strip-types --test src/domain/schedule.test.ts",
     "export:demo": "node scripts/export-demo.mjs",
     "test:browser": "node tests/browser.mjs"
   },
