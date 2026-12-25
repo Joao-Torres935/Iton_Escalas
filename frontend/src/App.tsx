@@ -10,6 +10,7 @@ import Legend from './components/Legend';
 import DayCell from './components/DayCell';
 import EmployeeCard from './components/EmployeeCard';
 import Funcionarios from './pages/Funcionarios';
+import MinhaEscala from './pages/MinhaEscala';
 
 const STORAGE = 'iton-alpha-0.1-overrides';
 const CONFIRMATIONS = 'iton-alpha-0.1-confirmations';
@@ -74,8 +75,6 @@ export default function App() {
   const admin=canManage(user.role);
   const confirmKey=user.id+'|'+localDateKey(start);
   function acknowledge() {if(!user)return;const next={...confirmations,[confirmKey]:new Date().toISOString()};setConfirmations(next);const persisted=writeStorage(CONFIRMATIONS,next);setToast(persisted?'Ciência da escala registrada.':'Ciência registrada apenas nesta sessão.');}
-  const ownShifts=weekDays(start).map(d=>getShift(user,d,overrides));
-  const workDays=ownShifts.filter(s=>s.status==='Trabalho').length;
   return <div className="app-shell">
     {mobileNav&&<button className="nav-overlay" onClick={()=>setMobileNav(false)} aria-label="Fechar menu"/>}
     <aside className={'sidebar'+(mobileNav?' mobile-open':'')}>
@@ -85,7 +84,8 @@ export default function App() {
     </aside>
     <main className="main-shell"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="Abrir menu" onClick={()=>setMobileNav(true)}><Menu size={24}/></button><span className="topbar-breadcrumb">Escalas <ChevronRight size={15}/> <strong>{page==='employees'?'Funcionários':'Minha escala'}</strong></span></div><div className="topbar-profile"><span className="level-chip">Nível {user.role}</span><span className="topbar-name">{user.name}</span><div className="avatar compact-avatar">{initials(user.name)}</div></div></header>
     <div className="content">
-      {page === 'employees' && admin ? (
+      
+{page === 'employees' && admin ? (
   <Funcionarios
     start={start}
     setStart={setStart}
@@ -96,13 +96,17 @@ export default function App() {
     overrides={overrides}
     onEdit={setEditing}
   />
-) : <>
-        <div className="page-heading"><div><h1>Minha escala</h1><p>Olá, {user.name.split(' ')[0]}! Consulte os seus horários de trabalho.</p></div></div>
-        <WeekPicker start={start} setStart={setStart}/>
-        <section className="own-card"><div className="own-card-header"><div className="avatar own-avatar">{initials(user.name)}</div><div><h2>{user.name}</h2><p>{user.position} · {user.location}</p></div></div><div className="own-summary"><div><CalendarCheck2 size={19}/><span><strong>{workDays}</strong> dias de trabalho</span></div><div><CalendarDays size={19}/><span><strong>{7-workDays}</strong> dias sem jornada prevista</span></div></div><div className="week-grid own-week-grid">{weekDays(start).map((date,i)=><DayCell key={localDateKey(date)} date={date} idx={i} shift={ownShifts[i]} large/>)}</div><Legend/></section>
-        <section className="day-details"><h2>Detalhamento da semana</h2>{weekDays(start).map((d,i)=>{const s=ownShifts[i];return <article className="detail-row" key={localDateKey(d)}><div className="date-square"><small>{DAY_NAMES[i]}</small><strong>{d.getDate()}</strong></div><div className="detail-info"><strong>{LONG_DAY_NAMES[i]}</strong>{s.status==='Trabalho'?<span><Clock3 size={15}/>{s.start} – {s.end}<span className="detail-location"><MapPin size={14}/>{s.location}</span></span>:<span>Sem horário programado</span>}</div><span className={'status-pill '+statusClass(s.status)}>{s.status}</span></article>})}</section>
-        {user.role==='I'&&<section className="confirm-card"><div><h3>{confirmations[confirmKey]?'Ciência registrada':'Confirmação da escala'}</h3><p>{confirmations[confirmKey]?'Você já confirmou a ciência desta versão da escala.':'Confirme que você visualizou os horários desta semana.'}</p></div><button className="button primary" disabled={!!confirmations[confirmKey]} onClick={acknowledge}><CheckCircle2 size={18}/>{confirmations[confirmKey]?'Confirmado':'Confirmar ciência'}</button></section>}
-      </>}
+) : (
+  <MinhaEscala
+    user={user}
+    start={start}
+    setStart={setStart}
+    overrides={overrides}
+    confirmed={!!confirmations[confirmKey]}
+    onAcknowledge={acknowledge}
+  />
+)}
+
       <footer>ITON Escalas · Alpha 0.1 · Dados fictícios</footer>
     </div></main>
     {editing&&admin&&<Editor employee={editing} start={start} overrides={overrides} onClose={()=>setEditing(null)} onSave={save}/>}
