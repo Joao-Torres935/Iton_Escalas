@@ -1,23 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, CalendarCheck2, Check, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff, LogOut, MapPin, Menu, Pencil, Search, ShieldCheck, UserRound, UsersRound, X, CheckCircle2 } from 'lucide-react';
-import { addDays, canManage, DAY_NAMES, LONG_DAY_NAMES, DEMO_ACCOUNTS, DEMO_PASSWORD, demoLogin, EMPLOYEES, getShift, initials, localDateKey, roleName, searchEmployees, shiftKey, STATUSES, statusClass, validateShift, weekDays, weekLabel, weekStart } from './domain/schedule';
-import type { Employee, Overrides, Shift, Status } from './domain/schedule';
-import Brand from './components/Brand';
+
+import { useEffect, useState } from 'react';
+
+import { CheckCircle2, X } from 'lucide-react';
+
 import Login from './pages/Login';
-import WeekPicker from './components/WeekPicker';
-import Legend from './components/Legend';
-import DayCell from './components/DayCell';
-import EmployeeCard from './components/EmployeeCard';
 import Funcionarios from './pages/Funcionarios';
 import MinhaEscala from './pages/MinhaEscala';
+
 import EditarEscala from './components/EditarEscala';
+import Sidebar from './components/Sidebar';
+import Topbar from './components/Topbar';
+
+import {
+  canManage,
+  localDateKey,
+  shiftKey,
+  weekDays,
+  weekStart
+} from './domain/schedule';
+
+import type {
+  Employee,
+  Overrides,
+  Shift
+} from './domain/schedule';
+
+import type { Page } from './domain/navigation';
+
 
 const STORAGE = 'iton-alpha-0.1-overrides';
 const CONFIRMATIONS = 'iton-alpha-0.1-confirmations';
 function readStorage<T,>(key:string,fallback:T):T { try { const v=localStorage.getItem(key); return v ? JSON.parse(v) as T : fallback; } catch {return fallback;} }
 function writeStorage(key:string,value:unknown) { try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch {return false;} }
-type Page = 'mine' | 'employees';
 
 export default function App() {
   const [user,setUser]=useState<Employee|null>(null);
@@ -49,13 +63,19 @@ export default function App() {
   const confirmKey=user.id+'|'+localDateKey(start);
   function acknowledge() {if(!user)return;const next={...confirmations,[confirmKey]:new Date().toISOString()};setConfirmations(next);const persisted=writeStorage(CONFIRMATIONS,next);setToast(persisted?'Ciência da escala registrada.':'Ciência registrada apenas nesta sessão.');}
   return <div className="app-shell">
-    {mobileNav&&<button className="nav-overlay" onClick={()=>setMobileNav(false)} aria-label="Fechar menu"/>}
-    <aside className={'sidebar'+(mobileNav?' mobile-open':'')}>
-      <Brand light/>
-      <nav aria-label="Menu principal"><button className={'nav-link'+(page==='mine'?' active':'')} onClick={()=>navigate('mine')}><CalendarDays size={19}/> Minha escala</button>{admin&&<button className={'nav-link'+(page==='employees'?' active':'')} onClick={()=>navigate('employees')}><UsersRound size={19}/> Funcionários</button>}</nav>
-      <div className="sidebar-bottom"><div className="account-summary"><div className="avatar dark-avatar">{initials(user.name)}</div><div><strong>{user.name}</strong><span>Nível {user.role} · {roleName(user.role)}</span></div></div><button className="nav-link signout" onClick={logout}><LogOut size={18}/> Sair</button><div className="sidebar-version">Alpha 0.1 · Demonstração</div></div>
-    </aside>
-    <main className="main-shell"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="Abrir menu" onClick={()=>setMobileNav(true)}><Menu size={24}/></button><span className="topbar-breadcrumb">Escalas <ChevronRight size={15}/> <strong>{page==='employees'?'Funcionários':'Minha escala'}</strong></span></div><div className="topbar-profile"><span className="level-chip">Nível {user.role}</span><span className="topbar-name">{user.name}</span><div className="avatar compact-avatar">{initials(user.name)}</div></div></header>
+    <Sidebar
+  user={user}
+  page={page}
+  mobileNav={mobileNav}
+  onNavigate={navigate}
+  onCloseMenu={() => setMobileNav(false)}
+  onLogout={logout}
+/>
+    <main className="main-shell"><Topbar
+  user={user}
+  page={page}
+  onOpenMenu={() => setMobileNav(true)}
+/>
     <div className="content">
       
 {page === 'employees' && admin ? (

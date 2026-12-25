@@ -1,0 +1,107 @@
+
+import {
+  CalendarDays,
+  UsersRound,
+  LogOut
+} from 'lucide-react';
+
+import Brand from './Brand';
+
+import {
+  canManage,
+  initials,
+  roleName
+} from '../domain/schedule';
+
+import type { Employee } from '../domain/schedule';
+import type { Page } from '../domain/navigation';
+
+type SidebarProps = {
+  user: Employee;
+  page: Page;
+  mobileNav: boolean;
+  onNavigate: (page: Page) => void;
+  onCloseMenu: () => void;
+  onLogout: () => void;
+};
+
+export default function Sidebar({
+  user,
+  page,
+  mobileNav,
+  onNavigate,
+  onCloseMenu,
+  onLogout
+}: SidebarProps) {
+
+  const admin = canManage(user.role);
+
+  return (
+    <>
+      {mobileNav && (
+        <button
+          className="nav-overlay"
+          onClick={onCloseMenu}
+          aria-label="Fechar menu"
+        />
+      )}
+
+      <aside className={'sidebar' + (mobileNav ? ' mobile-open' : '')}>
+
+        <Brand light />
+
+        <nav aria-label="Menu principal">
+
+          <button
+            className={'nav-link' + (page === 'mine' ? ' active' : '')}
+            onClick={() => onNavigate('mine')}
+          >
+            <CalendarDays size={19} />
+            Minha escala
+          </button>
+
+          {admin && (
+            <button
+              className={'nav-link' + (page === 'employees' ? ' active' : '')}
+              onClick={() => onNavigate('employees')}
+            >
+              <UsersRound size={19} />
+              Funcionários
+            </button>
+          )}
+
+        </nav>
+
+        <div className="sidebar-bottom">
+
+          <div className="account-summary">
+            <div className="avatar dark-avatar">
+              {initials(user.name)}
+            </div>
+
+            <div>
+              <strong>{user.name}</strong>
+              <span>
+                Nível {user.role} · {roleName(user.role)}
+              </span>
+            </div>
+          </div>
+
+          <button
+            className="nav-link signout"
+            onClick={onLogout}
+          >
+            <LogOut size={18} />
+            Sair
+          </button>
+
+          <div className="sidebar-version">
+            Alpha 0.1 · Demonstração
+          </div>
+
+        </div>
+
+      </aside>
+    </>
+  );
+}
