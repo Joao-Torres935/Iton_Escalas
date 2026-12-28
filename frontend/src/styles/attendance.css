@@ -1,0 +1,58 @@
+
+.attendance-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 720px;
+}
+
+.attendance-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.attendance-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.attendance-form select,
+.attendance-form input,
+.attendance-form textarea {
+  width: 100%;
+}
+
+.attendance-form textarea {
+  font: inherit;
+  color: #203142;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  resize: vertical;
+  font-weight: 400;
+}
+
+.attendance-summary {
+  background: #F4F4F5;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.attendance-summary p {
+  font-size: 13px;
+  color: #52677B;
+}
+
+@media (max-width: 760px) {
+  .attendance-card {
+    padding: 16px;
+  }
+}

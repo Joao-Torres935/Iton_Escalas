@@ -16,6 +16,8 @@ import {
 import type { Employee } from '../domain/schedule';
 import type { Page } from '../domain/navigation';
 
+import { ClipboardCheck } from 'lucide-react';
+
 type SidebarProps = {
   user: Employee;
   page: Page;
@@ -60,15 +62,27 @@ export default function Sidebar({
             Minha escala
           </button>
 
+          
           {admin && (
-            <button
-              className={'nav-link' + (page === 'employees' ? ' active' : '')}
-              onClick={() => onNavigate('employees')}
-            >
-              <UsersRound size={19} />
-              Funcionários
-            </button>
+            <>
+              <button
+                className={'nav-link' + (page === 'employees' ? ' active' : '')}
+                onClick={() => onNavigate('employees')}
+              >
+                <UsersRound size={19} />
+                Funcionários
+              </button>
+
+              <button
+                className={'nav-link' + (page === 'attendance' ? ' active' : '')}
+                onClick={() => onNavigate('attendance')}
+              >
+                <ClipboardCheck size={19} />
+                Controle de presença
+              </button>
+            </>
           )}
+
 
         </nav>
 

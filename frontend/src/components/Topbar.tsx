@@ -35,7 +35,11 @@ export default function Topbar({
           Escalas
           <ChevronRight size={15} />
           <strong>
-            {page === 'employees' ? 'Funcionários' : 'Minha escala'}
+            {page === 'employees'
+                ? 'Funcionários'
+                : page === 'attendance'
+                    ? 'Controle de presença'
+                    : 'Minha escala'}
           </strong>
         </span>
 

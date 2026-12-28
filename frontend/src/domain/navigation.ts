@@ -1,1 +1,4 @@
-export type Page = 'mine' | 'employees';
+export type Page =
+  | 'mine'
+  | 'employees'
+  | 'attendance';

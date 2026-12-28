@@ -13,8 +13,10 @@
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "date-fns": "^4.4.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
+    "react-datepicker": "^9.1.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {

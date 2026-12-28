@@ -28,6 +28,9 @@ import type {
   AttendanceStatus
 } from '../domain/attendance';
 
+import DatePicker from 'react-datepicker';
+import { ptBR } from 'date-fns/locale';
+
 type ControlePresencaProps = {
   user: Employee;
   overrides: Overrides;
@@ -49,9 +52,7 @@ export default function ControlePresenca({
 
   const [employeeId, setEmployeeId] = useState('');
 
-  const [selectedDate, setSelectedDate] = useState(
-    localDateKey(addDays(new Date(), -1))
-  );
+  const [selectedDate, setSelectedDate] = useState('');
 
   const [status, setStatus] =
     useState<AttendanceStatus>('Falta injustificada');
@@ -130,16 +131,31 @@ export default function ControlePresenca({
             </select>
           </label>
 
+          
           <label>
             Data da ocorrência
-            <input
-              type="date"
-              value={selectedDate}
-              max={localDateKey(addDays(new Date(), -1))}
-              onChange={e => setSelectedDate(e.target.value)}
-              required
+
+            <DatePicker
+                selected={date}
+                onChange={(value: Date | null) => setSelectedDate(value ? localDateKey(value) : '')}
+                dateFormat="dd/MM/yyyy"
+                locale={ptBR}
+                placeholderText="dd/mm/aaaa"
+                maxDate={addDays(new Date(), -1)}
+                disabled={!employee}
+                filterDate={value =>
+                !!employee &&
+                canEditAttendance(
+                    user,
+                    employee,
+                    value,
+                    getShift(employee, value, overrides)
+                )
+                }
+                required
             />
           </label>
+
 
           {employee && date && shift && (
             <div className="attendance-summary">
@@ -192,11 +208,15 @@ export default function ControlePresenca({
                 setStatus(e.target.value as AttendanceStatus)
               }
             >
-              {ATTENDANCE_STATUSES.map(item => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
+              {ATTENDANCE_STATUSES
+                .filter(item => item !== 'Presença')
+                .map(item => (
+                    <option key={item} value={item}>
+                    {item === 'Falta injustificada'
+                        ? 'Falta não justificada'
+                        : item}
+                    </option>
+                ))}
             </select>
           </label>
 
@@ -216,8 +236,10 @@ export default function ControlePresenca({
             type="submit"
             disabled={!allowed}
           >
-            <ClipboardCheck size={18} />
-            Registrar ocorrência
+          <ClipboardCheck size={18} />
+            {status === 'Atestado médico'
+            ? 'Registrar atestado'
+            : 'Registrar falta'}
           </button>
 
         </form>

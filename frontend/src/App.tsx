@@ -38,6 +38,27 @@ import type { Confirmations } from './services/scheduleStorage';
 
 import { useAuth } from './contexts/AuthContext';
 
+
+import ControlePresenca from './pages/ControlePresenca';
+
+import { getShift } from './domain/schedule';
+
+import {
+  attendanceKey,
+  canEditAttendance
+} from './domain/attendance';
+
+import type {
+  AttendanceRecords,
+  AttendanceStatus
+} from './domain/attendance';
+
+import {
+  loadAttendanceRecords,
+  saveAttendanceRecords
+} from './services/attendanceStorage';
+
+
 export default function App() {
   const { user, signOut } = useAuth();
   const [page,setPage]=useState<Page>('mine');
@@ -49,6 +70,7 @@ export default function App() {
   const [editing,setEditing]=useState<Employee|null>(null);
   const [toast,setToast]=useState('');
   const [mobileNav,setMobileNav]=useState(false);
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecords>(loadAttendanceRecords);
   useEffect(()=>{if(!toast)return;const timeout=setTimeout(()=>setToast(''),4000);return()=>clearTimeout(timeout);},[toast]);
   function onLogin(u: Employee) {
     setPage(canManage(u.role) ? 'employees' : 'mine');
@@ -57,13 +79,73 @@ export default function App() {
     setApplied('');
     setToast('');
 }  
-  function navigate(p:Page){if(p==='employees'&&(!user||!canManage(user.role)))return;setPage(p);setStart(weekStart(new Date()));setMobileNav(false);setQuery('');setApplied('');}
-  function logout() {
-  signOut();
-  setEditing(null);
-  setMobileNav(false);
-  setToast('');
+  
+  function navigate(p: Page) {
+
+    if (
+      (p === 'employees' || p === 'attendance') &&
+      (!user || !canManage(user.role))
+    ) {
+      return;
+    }
+
+    setPage(p);
+    setStart(weekStart(new Date()));
+    setMobileNav(false);
+    setQuery('');
+    setApplied('');
 }
+
+  function logout() {
+    signOut();
+    setEditing(null);
+    setMobileNav(false);
+    setToast('');
+}
+  
+  function registerAttendance(
+  employee: Employee,
+  date: Date,
+  status: AttendanceStatus,
+  reason: string
+){
+
+  const shift = getShift(employee, date, overrides);
+
+  if (
+    !user ||
+    !canEditAttendance(user, employee, date, shift)
+  ) {
+    setToast('Alteração não permitida.');
+    return;
+  }
+
+  const key = attendanceKey(employee.id, date);
+
+  const next: AttendanceRecords = {
+    ...attendanceRecords,
+    [key]: {
+      employeeId: employee.id,
+      date: localDateKey(date),
+      status,
+      markedBy: user.id,
+      updatedAt: new Date().toISOString(),
+      reason: reason.trim() || undefined
+    }
+  };
+
+  setAttendanceRecords(next);
+
+  const persisted = saveAttendanceRecords(next);
+
+  setToast(
+    persisted
+      ? 'Ocorrência registrada com sucesso.'
+      : 'Ocorrência registrada apenas nesta sessão.'
+  );
+}
+
+
   function save(shifts:Shift[]) {
     if(!editing||!user||!canManage(user.role))return;
     const next={...overrides};
@@ -104,6 +186,13 @@ export default function App() {
     setApplied={setApplied}
     overrides={overrides}
     onEdit={setEditing}
+  />
+) : page === 'attendance' && admin ? (
+  <ControlePresenca
+    user={user}
+    overrides={overrides}
+    records={attendanceRecords}
+    onRegister={registerAttendance}
   />
 ) : (
   <MinhaEscala
