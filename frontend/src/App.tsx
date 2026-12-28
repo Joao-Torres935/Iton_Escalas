@@ -27,11 +27,14 @@ import type {
 
 import type { Page } from './domain/navigation';
 
+import {
+  loadOverrides,
+  saveOverrides,
+  loadConfirmations,
+  saveConfirmations
+} from './services/scheduleStorage';
 
-const STORAGE = 'iton-alpha-0.1-overrides';
-const CONFIRMATIONS = 'iton-alpha-0.1-confirmations';
-function readStorage<T,>(key:string,fallback:T):T { try { const v=localStorage.getItem(key); return v ? JSON.parse(v) as T : fallback; } catch {return fallback;} }
-function writeStorage(key:string,value:unknown) { try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch {return false;} }
+import type { Confirmations } from './services/scheduleStorage';
 
 export default function App() {
   const [user,setUser]=useState<Employee|null>(null);
@@ -39,8 +42,8 @@ export default function App() {
   const [start,setStart]=useState(()=>weekStart(new Date()));
   const [query,setQuery]=useState('');
   const [applied,setApplied]=useState('');
-  const [overrides,setOverrides]=useState<Overrides>(()=>readStorage(STORAGE,{}));
-  const [confirmations,setConfirmations]=useState<Record<string,string>>(()=>readStorage(CONFIRMATIONS,{}));
+  const [overrides, setOverrides] = useState<Overrides>(loadOverrides);
+  const [confirmations, setConfirmations] = useState<Confirmations>(loadConfirmations);
   const [editing,setEditing]=useState<Employee|null>(null);
   const [toast,setToast]=useState('');
   const [mobileNav,setMobileNav]=useState(false);
@@ -53,15 +56,15 @@ export default function App() {
     const next={...overrides};
     weekDays(start).forEach((d,i)=>next[shiftKey(editing.id,d)]=shifts[i]);
     setOverrides(next);
-    const persisted=writeStorage(STORAGE,next);
+    const persisted=saveOverrides(next);
     const confirmationKey=editing.id+'|'+localDateKey(start);
-    if(confirmations[confirmationKey]) {const updated={...confirmations};delete updated[confirmationKey];setConfirmations(updated);writeStorage(CONFIRMATIONS,updated);}
+    if(confirmations[confirmationKey]) {const updated={...confirmations};delete updated[confirmationKey];setConfirmations(updated);saveConfirmations(updated);}
     setEditing(null);setToast(persisted?'Escala salva com sucesso.':'Escala atualizada nesta sessão. O navegador não permitiu salvar localmente.');
   }
   if(!user)return <Login onLogin={onLogin}/>;
   const admin=canManage(user.role);
   const confirmKey=user.id+'|'+localDateKey(start);
-  function acknowledge() {if(!user)return;const next={...confirmations,[confirmKey]:new Date().toISOString()};setConfirmations(next);const persisted=writeStorage(CONFIRMATIONS,next);setToast(persisted?'Ciência da escala registrada.':'Ciência registrada apenas nesta sessão.');}
+  function acknowledge() {if(!user)return;const next={...confirmations,[confirmKey]:new Date().toISOString()};setConfirmations(next);const persisted=saveConfirmations(next);setToast(persisted?'Ciência da escala registrada.':'Ciência registrada apenas nesta sessão.');}
   return <div className="app-shell">
     <Sidebar
   user={user}
