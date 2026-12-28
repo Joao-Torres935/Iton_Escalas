@@ -185,6 +185,7 @@ export default function App() {
     applied={applied}
     setApplied={setApplied}
     overrides={overrides}
+    records={attendanceRecords}
     onEdit={setEditing}
   />
 ) : page === 'attendance' && admin ? (

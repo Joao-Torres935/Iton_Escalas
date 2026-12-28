@@ -12,6 +12,8 @@ import type {
   Overrides
 } from '../domain/schedule';
 
+import type { AttendanceRecords } from '../domain/attendance';
+
 type FuncionariosProps = {
   start: Date;
   setStart: (value: Date) => void;
@@ -21,6 +23,7 @@ type FuncionariosProps = {
   setApplied: (value: string) => void;
   overrides: Overrides;
   onEdit: (employee: Employee) => void;
+  records: AttendanceRecords;
 };
 
 export default function Funcionarios({
@@ -31,7 +34,8 @@ export default function Funcionarios({
   applied,
   setApplied,
   overrides,
-  onEdit
+  onEdit,
+  records
 }: FuncionariosProps) {
 
   const results = searchEmployees(applied);
@@ -100,6 +104,7 @@ export default function Funcionarios({
             employee={employee}
             start={start}
             overrides={overrides}
+            records={records}
             onEdit={() => onEdit(employee)}
           />
         ))}
