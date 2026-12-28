@@ -1,16 +1,27 @@
 
-import { CalendarCheck2 } from 'lucide-react';
+import logoIton from '../assets/logo-iton.webp';
 
-export default function Brand({ light = false }: { light?: boolean }) {
+export default function Brand({
+  light = false
+}: {
+  light?: boolean;
+}) {
+
   return (
     <div className={'brand' + (light ? ' brand-light' : '')}>
-      <div className="brand-icon">
-        <CalendarCheck2 size={23} strokeWidth={2.3} />
+
+      <div className="brand-icon brand-image">
+        <img
+          src={logoIton}
+          alt="Símbolo oficial da ITON"
+        />
       </div>
+
       <div>
-        <strong>ITON<span>.</span></strong>
+        <strong>ITON</strong>
         <small>ESCALAS</small>
       </div>
+
     </div>
   );
 }

@@ -1,0 +1,115 @@
+
+:root {
+  /* Identidade visual ITON */
+  --brand-primary: #CF152D;
+  --brand-primary-hover: #AD1025;
+  --brand-soft: #FCE9EC;
+  --brand-border: #EDB7C0;
+  --navy: #132840;
+}
+
+/* Botões principais */
+.primary {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+}
+
+/* Identidade visual */
+.brand strong span {
+  color: var(--brand-primary);
+}
+
+.brand-icon.brand-image {
+  position: relative;
+  overflow: hidden;
+  background: var(--navy);
+  flex-shrink: 0;
+}
+
+.brand-image img {
+  position: absolute;
+  width: 205px;
+  max-width: none;
+  height: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -37.5%);
+}
+
+/* Tela de login */
+.login-intro-icon {
+  background: #442B40;
+  color: #FFB5C0;
+}
+
+.eyebrow {
+  color: var(--brand-primary);
+}
+
+.demo-account:hover,
+.demo-account.selected {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+}
+
+.demo-account.selected .demo-icon {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+}
+
+/* Menu lateral */
+.nav-link.active {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+.nav-link.active svg {
+  color: #FFFFFF;
+}
+
+/* Identificação do nível de acesso */
+.level-chip {
+  background: var(--brand-soft);
+  color: #A51125;
+  border-color: var(--brand-border);
+}
+
+/* Calendário */
+.week-label svg {
+  color: var(--brand-primary);
+}
+
+/* Campo de pesquisa */
+.search-field:focus-within {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+/* Botão de edição */
+.edit-button {
+  color: var(--brand-primary);
+  border-color: var(--brand-border);
+}
+
+.edit-button:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand-primary);
+}
+
+/* Elementos informativos */
+.own-summary > div svg {
+  color: var(--brand-primary);
+}
+
+/* Foco dos elementos interativos */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline-color: var(--brand-primary);
+}

@@ -5,6 +5,7 @@ import App from './App';
 import { AuthProvider } from './contexts/AuthContext';
 
 import './styles/styles.css';
+import './styles/iton-theme.css';
 
 createRoot(document.getElementById('root')!).render(
   <AuthProvider>
