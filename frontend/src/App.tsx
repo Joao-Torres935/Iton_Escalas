@@ -202,6 +202,8 @@ export default function App() {
     overrides={overrides}
     confirmed={!!confirmations[confirmKey]}
     onAcknowledge={acknowledge}
+    records={attendanceRecords}
+
   />
 )}
 

@@ -96,3 +96,69 @@ export function resolveAttendanceStatus(
 
   return 'Jornada prevista';
 }
+
+
+export function attendancePresentation(
+  status: AttendanceDisplayStatus
+) {
+
+  const presentations = {
+    'Presença': {
+      label: 'Presença',
+      shortLabel: 'Presença',
+      className: 'work',
+      occurrence: false
+    },
+
+    'Presença presumida': {
+      label: 'Presença presumida',
+      shortLabel: 'Presença',
+      className: 'work',
+      occurrence: false
+    },
+
+    'Jornada prevista': {
+      label: 'Jornada prevista',
+      shortLabel: 'Trabalho',
+      className: 'work',
+      occurrence: false
+    },
+
+    'Falta injustificada': {
+      label: 'Falta não justificada',
+      shortLabel: 'Falta não justif.',
+      className: 'absence',
+      occurrence: true
+    },
+
+    'Falta justificada': {
+      label: 'Falta justificada',
+      shortLabel: 'Falta justif.',
+      className: 'attendance-justified',
+      occurrence: true
+    },
+
+    'Atestado médico': {
+      label: 'Atestado médico',
+      shortLabel: 'Atestado',
+      className: 'attendance-medical',
+      occurrence: true
+    },
+
+    'Pendente de análise': {
+      label: 'Pendente de análise',
+      shortLabel: 'Pendente',
+      className: 'attendance-pending',
+      occurrence: true
+    },
+
+    'Não aplicável': {
+      label: 'Não aplicável',
+      shortLabel: 'Não aplicável',
+      className: 'off',
+      occurrence: false
+    }
+  };
+
+  return presentations[status];
+}

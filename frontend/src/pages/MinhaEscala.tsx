@@ -26,6 +26,16 @@ import type {
   Overrides
 } from '../domain/schedule';
 
+import {
+  attendanceKey,
+  resolveAttendanceStatus,
+  attendancePresentation
+} from '../domain/attendance';
+
+import type {
+  AttendanceRecords
+} from '../domain/attendance';
+
 type MinhaEscalaProps = {
   user: Employee;
   start: Date;
@@ -33,6 +43,7 @@ type MinhaEscalaProps = {
   overrides: Overrides;
   confirmed: boolean;
   onAcknowledge: () => void;
+  records: AttendanceRecords;
 };
 
 export default function MinhaEscala({
@@ -41,7 +52,8 @@ export default function MinhaEscala({
   setStart,
   overrides,
   confirmed,
-  onAcknowledge
+  onAcknowledge,
+  records
 }: MinhaEscalaProps) {
 
   const ownShifts = weekDays(start).map(
@@ -102,6 +114,7 @@ export default function MinhaEscala({
               date={date}
               idx={i}
               shift={ownShifts[i]}
+              attendance={records[attendanceKey(user.id, date)]}
               large
             />
           ))}
@@ -117,6 +130,13 @@ export default function MinhaEscala({
         {weekDays(start).map((date, i) => {
 
           const shift = ownShifts[i];
+          const presence = attendancePresentation(
+            resolveAttendanceStatus(
+              shift,
+              date,
+              records[attendanceKey(user.id, date)]
+            )
+          );
 
           return (
             <article
@@ -149,10 +169,15 @@ export default function MinhaEscala({
 
               <span
                 className={
-                  'status-pill ' + statusClass(shift.status)
+                  'status-pill ' +
+                  (shift.status === 'Trabalho'
+                    ? presence.className
+                    : statusClass(shift.status))
                 }
               >
-                {shift.status}
+                {shift.status === 'Trabalho'
+                  ? presence.label
+                  : shift.status}
               </span>
             </article>
           );

@@ -56,3 +56,24 @@
     padding: 16px;
   }
 }
+
+.attendance-justified {
+  background: #FFF1D6;
+  color: #946417;
+}
+
+.attendance-medical {
+  background: #DCEFF9;
+  color: #175C82;
+}
+
+.attendance-pending {
+  background: #EDE7F6;
+  color: #674893;
+}
+
+.status-pill {
+  white-space: normal;
+  text-align: center;
+  max-width: 42%;
+}
