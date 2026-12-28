@@ -1,0 +1,87 @@
+
+.justification-time-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.justification-attachment {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.justification-attachment > strong {
+  font-size: 14px;
+}
+
+.attachment-box {
+  border: 1px dashed #B8C2CD;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  background: #F8F9FB;
+}
+
+.attachment-box > svg {
+  color: var(--brand-primary);
+}
+
+.attachment-box > span {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.attachment-box > small {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.attachment-box input[type="file"] {
+  width: 100%;
+  max-width: 320px;
+}
+
+.justification-dialog {
+  border: none;
+  border-radius: 14px;
+  padding: 28px;
+  width: min(460px, calc(100% - 30px));
+  box-shadow: 0 20px 70px #14283D40;
+}
+
+.justification-dialog::backdrop {
+  background: #13284080;
+  backdrop-filter: blur(2px);
+}
+
+.justification-dialog h2 {
+  font-size: 21px;
+  margin-bottom: 14px;
+  color: #132840;
+}
+
+.justification-dialog p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748B;
+}
+
+.justification-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .justification-time-grid {
+    grid-template-columns: 1fr;
+  }
+}

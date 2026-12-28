@@ -9,6 +9,8 @@ import './styles/iton-theme.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import './styles/attendance.css';
 
+import './styles/justification.css';
+
 createRoot(document.getElementById('root')!).render(
   <AuthProvider>
     <App />
