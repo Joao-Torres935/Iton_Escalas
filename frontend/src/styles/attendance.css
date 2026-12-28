@@ -77,3 +77,22 @@
   text-align: center;
   max-width: 42%;
 }
+
+.calendar-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.legend-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+}
+
+.legend-group > strong {
+  font-size: 11px;
+  color: #52677B;
+}

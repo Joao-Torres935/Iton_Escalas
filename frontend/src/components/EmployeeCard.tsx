@@ -1,11 +1,12 @@
 
-import { Pencil } from 'lucide-react';
+import { Pencil, LockKeyhole } from 'lucide-react';
 
 import {
   initials,
   weekDays,
   localDateKey,
-  getShift
+  getShift,
+  canEditScheduleWeek
 } from '../domain/schedule';
 
 import type {
@@ -14,10 +15,7 @@ import type {
 } from '../domain/schedule';
 
 import { attendanceKey } from '../domain/attendance';
-
-import type {
-  AttendanceRecords
-} from '../domain/attendance';
+import type { AttendanceRecords } from '../domain/attendance';
 
 import DayCell from './DayCell';
 
@@ -36,6 +34,8 @@ export default function EmployeeCard({
   records,
   onEdit
 }: EmployeeCardProps) {
+
+  const editable = canEditScheduleWeek(start);
 
   return (
     <article className="employee-card">
@@ -58,11 +58,30 @@ export default function EmployeeCard({
 
         <button
           className="button edit-button"
-          onClick={onEdit}
-          aria-label={'Editar escala de ' + employee.name}
+          onClick={editable ? onEdit : undefined}
+          disabled={!editable}
+          title={
+            editable
+              ? 'Editar escala'
+              : 'Não é permitido editar escalas de semanas anteriores'
+          }
+          aria-label={
+            editable
+              ? 'Editar escala de ' + employee.name
+              : 'Escala encerrada de ' + employee.name
+          }
         >
-          <Pencil size={15} />
-          <span>Editar escala</span>
+
+          {editable ? (
+            <Pencil size={15} />
+          ) : (
+            <LockKeyhole size={15} />
+          )}
+
+          <span>
+            {editable ? 'Editar escala' : 'Escala encerrada'}
+          </span>
+
         </button>
 
       </div>

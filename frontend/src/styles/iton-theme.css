@@ -113,3 +113,25 @@ input:focus-visible,
 select:focus-visible {
   outline-color: var(--brand-primary);
 }
+
+.edit-button:disabled,
+.edit-button:disabled:hover {
+  background: #F1F2F4;
+  border-color: #D1D5DB;
+  color: #9CA3AF;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.toast.toast-error {
+  background: #AC142A;
+  color: #FFFFFF;
+}
+
+.toast.toast-error > svg {
+  color: #FFFFFF;
+}
+
+.toast.toast-error .icon-btn:hover {
+  background: #C42C41;
+}

@@ -65,3 +65,13 @@ export function validateShift(shift:Shift):string|undefined {
   return undefined;
 }
 export const initials = (name:string)=>name.split(' ').filter(Boolean).slice(0,2).map(v=>v[0]).join('');
+
+export function canEditScheduleWeek(
+  start: Date,
+  now: Date = new Date()
+): boolean {
+  return (
+    localDateKey(weekStart(start)) >=
+    localDateKey(weekStart(now))
+  );
+}

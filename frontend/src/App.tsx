@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, CircleX, X } from 'lucide-react';
 
 import Login from './pages/Login';
 import Funcionarios from './pages/Funcionarios';
@@ -58,6 +58,8 @@ import {
   saveAttendanceRecords
 } from './services/attendanceStorage';
 
+import { canEditScheduleWeek } from './domain/schedule';
+
 
 export default function App() {
   const { user, signOut } = useAuth();
@@ -68,7 +70,19 @@ export default function App() {
   const [overrides, setOverrides] = useState<Overrides>(loadOverrides);
   const [confirmations, setConfirmations] = useState<Confirmations>(loadConfirmations);
   const [editing,setEditing]=useState<Employee|null>(null);
-  const [toast,setToast]=useState('');
+  const [toast, setToastState] = useState<{
+    message: string;
+    type: 'success' | 'error';
+  } | null>(null);
+
+  function setToast(
+    message: string,
+    type: 'success' | 'error' = 'success'
+  ) {
+    setToastState(
+      message ? { message, type } : null
+    );
+  }
   const [mobileNav,setMobileNav]=useState(false);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecords>(loadAttendanceRecords);
   useEffect(()=>{if(!toast)return;const timeout=setTimeout(()=>setToast(''),4000);return()=>clearTimeout(timeout);},[toast]);
@@ -147,7 +161,16 @@ export default function App() {
 
 
   function save(shifts:Shift[]) {
-    if(!editing||!user||!canManage(user.role))return;
+    if(!editing||!user||!canManage(user.role))
+      return;
+    if (!canEditScheduleWeek(start)) {
+      setEditing(null);
+      setToast(
+      'Não é permitido editar escalas de semanas anteriores.',
+      'error'
+      );
+      return;
+    }
     const next={...overrides};
     weekDays(start).forEach((d,i)=>next[shiftKey(editing.id,d)]=shifts[i]);
     setOverrides(next);
@@ -221,6 +244,33 @@ export default function App() {
       />
     )}
 
-    {toast&&<div className="toast" role="status"><CheckCircle2 size={20}/><span>{toast}</span><button className="icon-btn" onClick={()=>setToast('')} aria-label="Fechar mensagem"><X size={16}/></button></div>}
+
+    {toast && (
+      <div
+        className={
+          'toast' +
+          (toast.type === 'error' ? ' toast-error' : '')
+        }
+        role={toast.type === 'error' ? 'alert' : 'status'}
+      >
+
+        {toast.type === 'error' ? (
+          <CircleX size={20} />
+        ) : (
+          <CheckCircle2 size={20} />
+        )}
+
+        <span>{toast.message}</span>
+
+        <button
+          className="icon-btn"
+          onClick={() => setToast('')}
+          aria-label="Fechar mensagem"
+        >
+          <X size={16} />
+        </button>
+
+      </div>
+    )}
   </div>;
 }
