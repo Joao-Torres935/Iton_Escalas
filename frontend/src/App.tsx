@@ -61,6 +61,28 @@ import {
 import { canEditScheduleWeek } from './domain/schedule';
 
 
+import JustificarFalta from './pages/JustificarFalta';
+
+import type {
+  JustificationFormData
+} from './pages/JustificarFalta';
+
+import {
+  canSubmitJustification,
+  validateAbsencePeriod,
+  validateAttachment
+} from './domain/justification';
+
+import type {
+  JustificationRecord
+} from './domain/justification';
+
+import {
+  addJustification
+} from './services/justificationStorage';
+
+
+
 export default function App() {
   const { user, signOut } = useAuth();
   const [page,setPage]=useState<Page>('mine');
@@ -94,21 +116,30 @@ export default function App() {
     setToast('');
 }  
   
-  function navigate(p: Page) {
+  
+function navigate(p: Page) {
 
-    if (
-      (p === 'employees' || p === 'attendance') &&
-      (!user || !canManage(user.role))
-    ) {
-      return;
-    }
+  if (
+    (p === 'employees' || p === 'attendance') &&
+    (!user || !canManage(user.role))
+  ) {
+    return;
+  }
 
-    setPage(p);
-    setStart(weekStart(new Date()));
-    setMobileNav(false);
-    setQuery('');
-    setApplied('');
+  if (
+    p === 'justification' &&
+    (!user || user.role === 'III')
+  ) {
+    return;
+  }
+
+  setPage(p);
+  setStart(weekStart(new Date()));
+  setMobileNav(false);
+  setQuery('');
+  setApplied('');
 }
+
 
   function logout() {
     signOut();
@@ -179,6 +210,124 @@ export default function App() {
     if(confirmations[confirmationKey]) {const updated={...confirmations};delete updated[confirmationKey];setConfirmations(updated);saveConfirmations(updated);}
     setEditing(null);setToast(persisted?'Escala salva com sucesso.':'Escala atualizada nesta sessão. O navegador não permitiu salvar localmente.');
   }
+
+
+  async function submitJustification(
+    data: JustificationFormData
+  ): Promise<boolean> {
+
+    if (!user) {
+      return false;
+    }
+
+    const shift = getShift(
+      user,
+      data.date,
+      overrides
+    );
+
+    if (!canSubmitJustification(user, data.date, shift)) {
+
+      setToast(
+        'Não é permitido justificar esta data.',
+        'error'
+      );
+
+      return false;
+    }
+
+    const periodError = validateAbsencePeriod(
+      shift,
+      data.date,
+      data.startTime,
+      data.endTime
+    );
+
+    if (periodError) {
+      setToast(periodError, 'error');
+      return false;
+    }
+
+    if (data.attachment) {
+
+      const attachmentError = validateAttachment(
+        data.attachment.type,
+        data.attachment.size
+      );
+
+      if (attachmentError) {
+        setToast(attachmentError, 'error');
+        return false;
+      }
+    }
+
+    const dateKey = localDateKey(data.date);
+
+    const id = user.id + '|' + dateKey;
+
+    const record: JustificationRecord = {
+
+      id,
+
+      employeeId: user.id,
+
+      date: dateKey,
+
+      startTime: data.startTime,
+
+      endTime: data.endTime,
+
+      text: data.text,
+
+      status: 'Pendente de análise',
+
+      submittedAt: new Date().toISOString(),
+
+      attachment: data.attachment
+        ? {
+            id: id + '|attachment',
+            name: data.attachment.name,
+            mimeType: data.attachment.type,
+            size: data.attachment.size
+          }
+        : undefined
+    };
+
+    try {
+
+      await addJustification(
+        record,
+        data.attachment
+      );
+
+      setToast(
+        'Justificativa enviada para análise.'
+      );
+
+      return true;
+
+    } catch (error) {
+
+      if (
+        error instanceof DOMException &&
+        error.name === 'ConstraintError'
+      ) {
+
+        setToast(
+          'Já existe uma justificativa para esta data.',
+          'error'
+        );
+
+      } else {
+
+        setToast(
+          'Não foi possível enviar a justificativa.',
+          'error'
+        );
+      }
+
+      return false;
+    }}
   if(!user)return <Login onLogin={onLogin}/>;
   const admin=canManage(user.role);
   const confirmKey=user.id+'|'+localDateKey(start);
@@ -199,6 +348,7 @@ export default function App() {
 />
     <div className="content">
       
+
 {page === 'employees' && admin ? (
   <Funcionarios
     start={start}
@@ -218,6 +368,12 @@ export default function App() {
     records={attendanceRecords}
     onRegister={registerAttendance}
   />
+) : page === 'justification' && user.role !== 'III' ? (
+  <JustificarFalta
+    user={user}
+    overrides={overrides}
+    onSubmit={submitJustification}
+  />
 ) : (
   <MinhaEscala
     user={user}
@@ -227,9 +383,9 @@ export default function App() {
     confirmed={!!confirmations[confirmKey]}
     onAcknowledge={acknowledge}
     records={attendanceRecords}
-
   />
 )}
+
 
       <footer>ITON Escalas · Alpha 0.1 · Dados fictícios</footer>
     </div></main>

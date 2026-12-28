@@ -18,6 +18,8 @@ import type { Page } from '../domain/navigation';
 
 import { ClipboardCheck } from 'lucide-react';
 
+import { FileText } from 'lucide-react';
+
 type SidebarProps = {
   user: Employee;
   page: Page;
@@ -82,7 +84,19 @@ export default function Sidebar({
               </button>
             </>
           )}
-
+          
+          {(user.role === 'I' || user.role === 'II') && (
+            <button
+              className={
+                'nav-link' +
+                (page === 'justification' ? ' active' : '')
+              }
+              onClick={() => onNavigate('justification')}
+            >
+              <FileText size={19} />
+              Justificativas de faltas
+            </button>
+          )}
 
         </nav>
 
