@@ -38,7 +38,6 @@ import type { Confirmations } from './services/scheduleStorage';
 
 import { useAuth } from './contexts/AuthContext';
 
-
 import ControlePresenca from './pages/ControlePresenca';
 
 import { getShift } from './domain/schedule';
@@ -59,7 +58,6 @@ import {
 } from './services/attendanceStorage';
 
 import { canEditScheduleWeek } from './domain/schedule';
-
 
 import JustificarFalta from './pages/JustificarFalta';
 
@@ -86,6 +84,25 @@ import { mergeJustificationAttendance } from './domain/justification';
 import type { JustificationRecords } from './domain/justification';
 
 import { loadJustificationRecords } from './services/justificationStorage';
+
+
+import AnalisarJustificativas
+  from './pages/AnalisarJustificativas';
+
+import { EMPLOYEES, ADMIN } from './domain/schedule';
+
+import {
+  canReviewJustification
+} from './domain/justification';
+
+import type {
+  JustificationDecision
+} from './domain/justification';
+
+import {
+  reviewStoredJustification
+} from './services/justificationStorage';
+
 
 export default function App() {
   const { user, signOut } = useAuth();
@@ -154,6 +171,7 @@ export default function App() {
 }  
   
   
+
 function navigate(p: Page) {
 
   if (
@@ -170,12 +188,20 @@ function navigate(p: Page) {
     return;
   }
 
+  if (
+    p === 'review' &&
+    (!user || user.role !== 'III')
+  ) {
+    return;
+  }
+
   setPage(p);
   setStart(weekStart(new Date()));
   setMobileNav(false);
   setQuery('');
   setApplied('');
 }
+
 
 
   function logout() {
@@ -380,6 +406,90 @@ function navigate(p: Page) {
 
       return false;
     }}
+
+
+  async function reviewJustification(
+    id: string,
+    decision: JustificationDecision
+  ): Promise<boolean> {
+
+    if (!user || user.role !== 'III') {
+      return false;
+    }
+
+    const record = justifications[id];
+
+    if (
+      !record ||
+      record.status !== 'Pendente de análise'
+    ) {
+
+      setToast(
+        'A justificativa não está mais pendente.',
+        'error'
+      );
+
+      return false;
+    }
+
+    const employee = [...EMPLOYEES, ADMIN].find(
+      item => item.id === record.employeeId
+    );
+
+    if (
+      !employee ||
+      !canReviewJustification(user, employee)
+    ) {
+
+      setToast(
+        'Você não possui permissão para analisar esta justificativa.',
+        'error'
+      );
+
+      return false;
+    }
+
+    if (
+      decision === 'Atestado médico' &&
+      !record.attachment
+    ) {
+
+      setToast(
+        'Não existe atestado anexado.',
+        'error'
+      );
+
+      return false;
+    }
+
+    try {
+
+      const updated = await reviewStoredJustification(
+        id,
+        decision,
+        user.id
+      );
+
+      setJustifications(previous => ({
+        ...previous,
+        [updated.id]: updated
+      }));
+
+      setToast(
+        'Justificativa analisada com sucesso.'
+      );
+
+      return true;
+
+    } catch {
+
+      setToast(
+        'Não foi possível analisar a justificativa.',
+        'error'
+      );
+
+      return false;
+    }}
   if(!user)return <Login onLogin={onLogin}/>;
   const admin=canManage(user.role);
   const effectiveAttendanceRecords =
@@ -406,6 +516,7 @@ function navigate(p: Page) {
     <div className="content">
       
 
+
 {page === 'employees' && admin ? (
   <Funcionarios
     start={start}
@@ -422,7 +533,7 @@ function navigate(p: Page) {
   <ControlePresenca
     user={user}
     overrides={overrides}
-    records={attendanceRecords}
+    records={effectiveAttendanceRecords}
     onRegister={registerAttendance}
   />
 ) : page === 'justification' && user.role !== 'III' ? (
@@ -430,6 +541,12 @@ function navigate(p: Page) {
     user={user}
     overrides={overrides}
     onSubmit={submitJustification}
+  />
+) : page === 'review' && user.role === 'III' ? (
+  <AnalisarJustificativas
+    user={user}
+    records={justifications}
+    onReview={reviewJustification}
   />
 ) : (
   <MinhaEscala
@@ -442,6 +559,7 @@ function navigate(p: Page) {
     records={effectiveAttendanceRecords}
   />
 )}
+
 
 
       <footer>ITON Escalas · Alpha 0.1 · Dados fictícios</footer>

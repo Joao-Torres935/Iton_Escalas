@@ -20,6 +20,8 @@ import { ClipboardCheck } from 'lucide-react';
 
 import { FileText } from 'lucide-react';
 
+import { ListChecks } from 'lucide-react';
+
 type SidebarProps = {
   user: Employee;
   page: Page;
@@ -95,6 +97,19 @@ export default function Sidebar({
             >
               <FileText size={19} />
               Justificativas de faltas
+            </button>
+          )}
+
+          {user.role === 'III' && (
+            <button
+              className={
+                'nav-link' +
+                (page === 'review' ? ' active' : '')
+              }
+              onClick={() => onNavigate('review')}
+            >
+              <ListChecks size={19} />
+              Analisar justificativas
             </button>
           )}
 

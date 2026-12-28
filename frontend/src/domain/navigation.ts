@@ -2,4 +2,5 @@ export type Page =
   | 'mine'
   | 'employees'
   | 'attendance'
-  | 'justification';
+  | 'justification'
+  | 'review';

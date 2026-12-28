@@ -38,8 +38,12 @@ export default function Topbar({
             {page === 'employees'
                 ? 'Funcionários'
                 : page === 'attendance'
-                    ? 'Controle de presença'
-                    : 'Minha escala'}
+                  ? 'Controle de presença'
+                  : page === 'justification'
+                    ? 'Justificativas de faltas'
+                    : page === 'review'
+                      ? 'Analisar justificativas'
+                      : 'Minha escala'}
           </strong>
         </span>
 

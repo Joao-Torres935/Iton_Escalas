@@ -3,6 +3,8 @@ import type {
   JustificationRecords
 } from '../domain/justification';
 
+import type { JustificationDecision } from '../domain/justification';
+
 const DATABASE_NAME = 'iton-alpha-justifications';
 const DATABASE_VERSION = 1;
 
@@ -134,3 +136,92 @@ export async function loadJustificationAttachment(
     db.close();
   }
 }
+
+
+export async function reviewStoredJustification(
+  id: string,
+  decision: JustificationDecision,
+  reviewerId: string
+): Promise<JustificationRecord> {
+
+  const db = await openDatabase();
+
+  try {
+
+    return await new Promise((resolve, reject) => {
+
+      const transaction = db.transaction(
+        'records',
+        'readwrite'
+      );
+
+      const store = transaction.objectStore('records');
+
+      let updated: JustificationRecord | undefined;
+      let failure: Error | undefined;
+
+      transaction.oncomplete = () => {
+
+        if (updated) {
+          resolve(updated);
+        } else {
+          reject(new Error('Justificativa não atualizada.'));
+        }
+      };
+
+      transaction.onabort = () =>
+        reject(
+          failure ||
+          transaction.error ||
+          new Error('Falha ao atualizar justificativa.')
+        );
+
+      const request = store.get(id);
+
+      request.onsuccess = () => {
+
+        const current = request.result as
+          JustificationRecord | undefined;
+
+        if (
+          !current ||
+          current.status !== 'Pendente de análise'
+        ) {
+
+          failure = new Error(
+            'A justificativa não está mais pendente.'
+          );
+
+          transaction.abort();
+          return;
+        }
+
+        if (
+          decision === 'Atestado médico' &&
+          !current.attachment
+        ) {
+
+          failure = new Error(
+            'Não existe atestado anexado.'
+          );
+
+          transaction.abort();
+          return;
+        }
+
+        updated = {
+          ...current,
+          status: decision,
+          reviewedBy: reviewerId,
+          reviewedAt: new Date().toISOString()
+        };
+
+        store.put(updated);
+      };
+    });
+
+  } finally {
+    db.close();
+  }
+}
+
