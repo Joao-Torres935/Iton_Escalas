@@ -81,7 +81,11 @@ import {
   addJustification
 } from './services/justificationStorage';
 
+import { mergeJustificationAttendance } from './domain/justification';
 
+import type { JustificationRecords } from './domain/justification';
+
+import { loadJustificationRecords } from './services/justificationStorage';
 
 export default function App() {
   const { user, signOut } = useAuth();
@@ -96,6 +100,8 @@ export default function App() {
     message: string;
     type: 'success' | 'error';
   } | null>(null);
+  const [justifications, setJustifications] =
+  useState<JustificationRecords>({});
 
   function setToast(
     message: string,
@@ -108,6 +114,37 @@ export default function App() {
   const [mobileNav,setMobileNav]=useState(false);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecords>(loadAttendanceRecords);
   useEffect(()=>{if(!toast)return;const timeout=setTimeout(()=>setToast(''),4000);return()=>clearTimeout(timeout);},[toast]);
+
+  useEffect(() => {
+
+    let active = true;
+
+    loadJustificationRecords()
+      .then(records => {
+
+        if (active) {
+          setJustifications(previous => ({
+            ...records,
+            ...previous
+          }));
+        }
+      })
+      .catch(() => {
+
+        if (active) {
+          setToast(
+            'Não foi possível carregar as justificativas.',
+            'error'
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+
+  }, []);
+
   function onLogin(u: Employee) {
     setPage(canManage(u.role) ? 'employees' : 'mine');
     setStart(weekStart(new Date()));
@@ -166,6 +203,16 @@ function navigate(p: Page) {
   }
 
   const key = attendanceKey(employee.id, date);
+
+  if (justifications[key]) {
+
+  setToast(
+    'Esta data possui uma justificativa e deve ser tratada pelo Nível III.',
+    'error'
+  );
+
+  return;
+}
 
   const next: AttendanceRecords = {
     ...attendanceRecords,
@@ -299,6 +346,11 @@ function navigate(p: Page) {
         record,
         data.attachment
       );
+      setJustifications(previous => ({
+        ...previous,
+        [record.id]: record
+      }));
+      
 
       setToast(
         'Justificativa enviada para análise.'
@@ -330,6 +382,11 @@ function navigate(p: Page) {
     }}
   if(!user)return <Login onLogin={onLogin}/>;
   const admin=canManage(user.role);
+  const effectiveAttendanceRecords =
+  mergeJustificationAttendance(
+    attendanceRecords,
+    justifications
+  );
   const confirmKey=user.id+'|'+localDateKey(start);
   function acknowledge() {if(!user)return;const next={...confirmations,[confirmKey]:new Date().toISOString()};setConfirmations(next);const persisted=saveConfirmations(next);setToast(persisted?'Ciência da escala registrada.':'Ciência registrada apenas nesta sessão.');}
   return <div className="app-shell">
@@ -358,7 +415,7 @@ function navigate(p: Page) {
     applied={applied}
     setApplied={setApplied}
     overrides={overrides}
-    records={attendanceRecords}
+    records={effectiveAttendanceRecords}
     onEdit={setEditing}
   />
 ) : page === 'attendance' && admin ? (
@@ -382,7 +439,7 @@ function navigate(p: Page) {
     overrides={overrides}
     confirmed={!!confirmations[confirmKey]}
     onAcknowledge={acknowledge}
-    records={attendanceRecords}
+    records={effectiveAttendanceRecords}
   />
 )}
 

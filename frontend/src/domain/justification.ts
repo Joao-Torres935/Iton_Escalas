@@ -1,4 +1,3 @@
-
 import {
   addDays,
   localDateKey
@@ -8,6 +7,8 @@ import type {
   Employee,
   Shift
 } from './schedule.ts';
+
+import type { AttendanceRecords } from './attendance.ts';
 
 export const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 
@@ -152,4 +153,32 @@ export function validateAbsencePeriod(
   }
 
   return undefined;
+}
+
+
+export function mergeJustificationAttendance(
+  attendanceRecords: AttendanceRecords,
+  justifications: JustificationRecords
+): AttendanceRecords {
+
+  const merged = { ...attendanceRecords };
+
+  for (const justification of Object.values(justifications)) {
+
+    const key =
+      justification.employeeId + '|' + justification.date;
+
+    merged[key] = {
+      employeeId: justification.employeeId,
+      date: justification.date,
+      status: justification.status,
+      markedBy:
+        justification.reviewedBy || justification.employeeId,
+      updatedAt:
+        justification.reviewedAt || justification.submittedAt,
+      reason: justification.text || undefined
+    };
+  }
+
+  return merged;
 }
