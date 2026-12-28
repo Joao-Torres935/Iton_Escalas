@@ -36,8 +36,10 @@ import {
 
 import type { Confirmations } from './services/scheduleStorage';
 
+import { useAuth } from './contexts/AuthContext';
+
 export default function App() {
-  const [user,setUser]=useState<Employee|null>(null);
+  const { user, signOut } = useAuth();
   const [page,setPage]=useState<Page>('mine');
   const [start,setStart]=useState(()=>weekStart(new Date()));
   const [query,setQuery]=useState('');
@@ -48,9 +50,20 @@ export default function App() {
   const [toast,setToast]=useState('');
   const [mobileNav,setMobileNav]=useState(false);
   useEffect(()=>{if(!toast)return;const timeout=setTimeout(()=>setToast(''),4000);return()=>clearTimeout(timeout);},[toast]);
-  function onLogin(u:Employee) {setUser(u);setPage(canManage(u.role)?'employees':'mine');setStart(weekStart(new Date()));setQuery('');setApplied('');setToast('');}
+  function onLogin(u: Employee) {
+    setPage(canManage(u.role) ? 'employees' : 'mine');
+    setStart(weekStart(new Date()));
+    setQuery('');
+    setApplied('');
+    setToast('');
+}  
   function navigate(p:Page){if(p==='employees'&&(!user||!canManage(user.role)))return;setPage(p);setStart(weekStart(new Date()));setMobileNav(false);setQuery('');setApplied('');}
-  function logout(){setUser(null);setEditing(null);setMobileNav(false);setToast('');}
+  function logout() {
+  signOut();
+  setEditing(null);
+  setMobileNav(false);
+  setToast('');
+}
   function save(shifts:Shift[]) {
     if(!editing||!user||!canManage(user.role))return;
     const next={...overrides};

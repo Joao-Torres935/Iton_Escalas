@@ -25,16 +25,17 @@ import type { Employee } from '../domain/schedule';
 
 import Brand from '../components/Brand';
 
-import { authenticate } from '../services/authService';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Login({onLogin}:{onLogin:(u:Employee)=>void}) {
+  const { signIn } = useAuth();
   const [email,setEmail] = useState('');
   const [password,setPassword] = useState('');
   const [reveal,setReveal] = useState(false);
   const [error,setError] = useState('');
   function submit(e:FormEvent) {
     e.preventDefault();
-    const u = authenticate(email, password);
+    const u = signIn(email, password);
     if(!u){setError('Conta ou senha inválida. Selecione uma das contas demonstrativas abaixo.');return;}
     onLogin(u);
   }
