@@ -18,13 +18,14 @@ import {
   DAY_NAMES,
   DEMO_ACCOUNTS,
   DEMO_PASSWORD,
-  demoLogin,
   roleName
 } from '../domain/schedule';
 
 import type { Employee } from '../domain/schedule';
 
 import Brand from '../components/Brand';
+
+import { authenticate } from '../services/authService';
 
 export default function Login({onLogin}:{onLogin:(u:Employee)=>void}) {
   const [email,setEmail] = useState('');
@@ -33,7 +34,7 @@ export default function Login({onLogin}:{onLogin:(u:Employee)=>void}) {
   const [error,setError] = useState('');
   function submit(e:FormEvent) {
     e.preventDefault();
-    const u=demoLogin(email,password);
+    const u = authenticate(email, password);
     if(!u){setError('Conta ou senha inválida. Selecione uma das contas demonstrativas abaixo.');return;}
     onLogin(u);
   }
