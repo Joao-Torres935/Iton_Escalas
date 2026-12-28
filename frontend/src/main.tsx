@@ -11,6 +11,8 @@ import './styles/attendance.css';
 
 import './styles/justification.css';
 
+import './styles/justification-review.css';
+
 createRoot(document.getElementById('root')!).render(
   <AuthProvider>
     <App />

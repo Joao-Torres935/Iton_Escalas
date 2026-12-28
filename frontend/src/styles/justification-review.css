@@ -1,0 +1,147 @@
+
+.review-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.review-employee {
+  border-bottom: 1px solid #E5E7EB;
+  padding: 6px 0;
+}
+
+.review-employee:last-child {
+  border-bottom: none;
+}
+
+.review-tree-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  color: #132840;
+  text-align: left;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+}
+
+.review-tree-button:hover {
+  background: #F4F4F5;
+}
+
+.review-tree-button svg {
+  flex-shrink: 0;
+  color: #64748B;
+}
+
+.review-items {
+  margin-left: 24px;
+  padding-left: 14px;
+  border-left: 1px solid #D8E0E8;
+}
+
+.review-empty {
+  padding: 10px 14px;
+  color: #64748B;
+  font-size: 13px;
+}
+
+.review-details {
+  background: #F8F9FB;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 8px 8px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.review-text p {
+  margin-top: 8px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.justification-attachment-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.justification-attachment-preview img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  background: #FFFFFF;
+  border: 1px solid #D8E0E8;
+  border-radius: 8px;
+}
+
+.justification-attachment-preview small {
+  color: #64748B;
+}
+
+.review-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.review-approve {
+  background: #16744F;
+  color: #FFFFFF;
+}
+
+.review-approve:hover:not(:disabled) {
+  background: #115E40;
+}
+
+.review-reject {
+  background: #CF152D;
+  color: #FFFFFF;
+}
+
+.review-reject:hover:not(:disabled) {
+  background: #AD1025;
+}
+
+.classification-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.classification-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.classification-options input {
+  accent-color: var(--brand-primary);
+}
+
+@media (max-width: 480px) {
+  .review-details {
+    padding: 12px;
+    margin-left: 8px;
+  }
+
+  .review-items {
+    margin-left: 8px;
+    padding-left: 8px;
+  }
+
+  .review-actions .button {
+    width: 100%;
+  }
+}

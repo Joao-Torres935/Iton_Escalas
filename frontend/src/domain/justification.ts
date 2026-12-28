@@ -182,3 +182,8 @@ export function mergeJustificationAttendance(
 
   return merged;
 }
+
+export type JustificationDecision = Exclude<
+  JustificationStatus,
+  'Pendente de análise'
+>;
