@@ -103,6 +103,17 @@ import {
   reviewStoredJustification
 } from './services/justificationStorage';
 
+import Relatorios from './pages/Relatorios';
+
+import { buildReportData } from './domain/reportData';
+
+import { exportReport } from './services/reportExport';
+
+import type {
+  ReportFilters,
+  ReportFormat
+} from './domain/report';
+
 
 export default function App() {
   const { user, signOut } = useAuth();
@@ -174,24 +185,19 @@ export default function App() {
 
 function navigate(p: Page) {
 
-  if (
-    (p === 'employees' || p === 'attendance') &&
-    (!user || !canManage(user.role))
-  ) {
+  if (p === 'reports' &&(!user || !canManage(user.role))) {
+  return;
+  }
+
+  if ((p === 'employees' || p === 'attendance') &&(!user || !canManage(user.role))) {
     return;
   }
 
-  if (
-    p === 'justification' &&
-    (!user || user.role === 'III')
-  ) {
+  if (p === 'justification' &&(!user || user.role === 'III')) {
     return;
   }
 
-  if (
-    p === 'review' &&
-    (!user || user.role !== 'III')
-  ) {
+  if (p === 'review' &&(!user || user.role !== 'III')) {
     return;
   }
 
@@ -490,6 +496,54 @@ function navigate(p: Page) {
 
       return false;
     }}
+
+    async function generateReport(
+  filters: ReportFilters,
+  format: ReportFormat
+): Promise<boolean> {
+
+  if (!user || !canManage(user.role)) {
+
+    setToast(
+      'Você não possui permissão para gerar relatórios.',
+      'error'
+    );
+
+    return false;
+  }
+
+  try {
+
+    const data = buildReportData(
+      user,
+      filters,
+      overrides,
+      attendanceRecords,
+      justifications
+    );
+
+    await exportReport(data, format);
+
+    setToast(
+      'Relatório gerado com sucesso.'
+    );
+
+    return true;
+
+  } catch (error) {
+
+    setToast(
+      error instanceof Error
+        ? error.message
+        : 'Não foi possível gerar o relatório.',
+      'error'
+    );
+
+    return false;
+
+  }
+}
+
   if(!user)return <Login onLogin={onLogin}/>;
   const admin=canManage(user.role);
   const effectiveAttendanceRecords =
@@ -517,7 +571,13 @@ function navigate(p: Page) {
       
 
 
-{page === 'employees' && admin ? (
+{page === 'reports' && admin ? (
+  <Relatorios
+    user={user}
+    overrides={overrides}
+    onGenerate={generateReport}
+  />
+) : page === 'employees' && admin ? (
   <Funcionarios
     start={start}
     setStart={setStart}

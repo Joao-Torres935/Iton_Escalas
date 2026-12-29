@@ -1,0 +1,133 @@
+
+.report-card {
+  max-width: 820px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px;
+}
+
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.report-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-section h3 {
+  font-size: 16px;
+  color: var(--navy);
+}
+
+.report-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.report-options label:hover {
+  background: #F4F4F5;
+}
+
+.report-options input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand-primary);
+  flex-shrink: 0;
+}
+
+.report-date-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.report-date-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-date-grid .react-datepicker-wrapper,
+.report-date-grid .react-datepicker__input-container,
+.report-date-grid input {
+  width: 100%;
+}
+
+.report-period-summary {
+  background: #F4F4F5;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #52677B;
+}
+
+.report-employee-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-employee-heading span {
+  font-size: 12px;
+  color: #64748B;
+}
+
+.report-select-all {
+  background: #F4F4F5;
+}
+
+.report-employee-option > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-employee-option small {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.report-empty {
+  color: #64748B;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+.report-form > button {
+  align-self: flex-end;
+}
+
+@media (max-width: 600px) {
+
+  .report-card {
+    padding: 18px;
+  }
+
+  .report-date-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-form > button {
+    width: 100%;
+  }
+}

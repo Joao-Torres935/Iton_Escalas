@@ -1,8 +1,11 @@
-
 import {
   CalendarDays,
   UsersRound,
-  LogOut
+  LogOut,
+  ClipboardCheck,
+  FileText,
+  ListChecks,
+  FileSpreadsheet
 } from 'lucide-react';
 
 import Brand from './Brand';
@@ -10,17 +13,12 @@ import Brand from './Brand';
 import {
   canManage,
   initials,
-  roleName
+  roleName,
+  Employee
 } from '../domain/schedule';
 
-import type { Employee } from '../domain/schedule';
 import type { Page } from '../domain/navigation';
 
-import { ClipboardCheck } from 'lucide-react';
-
-import { FileText } from 'lucide-react';
-
-import { ListChecks } from 'lucide-react';
 
 type SidebarProps = {
   user: Employee;
@@ -83,6 +81,14 @@ export default function Sidebar({
               >
                 <ClipboardCheck size={19} />
                 Controle de presença
+              </button>
+
+              <button
+                className={'nav-link' + (page === 'reports' ? ' active' : '')}
+                onClick={() => onNavigate('reports')}
+              >
+                <FileSpreadsheet size={19} />
+                Relatórios
               </button>
             </>
           )}

@@ -192,3 +192,5 @@ export function validateReportFilters(
 
   return undefined;
 }
+
+export type ReportFormat = 'Excel' | 'PDF';

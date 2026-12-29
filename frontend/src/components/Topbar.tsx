@@ -43,7 +43,9 @@ export default function Topbar({
                     ? 'Justificativas de faltas'
                     : page === 'review'
                       ? 'Analisar justificativas'
-                      : 'Minha escala'}
+                      : page === 'reports'
+                        ? 'Relatórios'
+                        : 'Minha escala'}
           </strong>
         </span>
 

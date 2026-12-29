@@ -13,6 +13,8 @@ import './styles/justification.css';
 
 import './styles/justification-review.css';
 
+import './styles/report.css';
+
 createRoot(document.getElementById('root')!).render(
   <AuthProvider>
     <App />
